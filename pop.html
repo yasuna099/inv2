@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ERP System | Complete Inventory & Reporting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #eef2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-container, .dashboard-container {
+            width: 100%;
+            max-width: 1400px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .auth-header {
+            display: flex;
+            border-bottom: 2px solid #e9ecef;
+            background: #fff;
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 18px;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            background: #f8f9fa;
+            color: #6c757d;
+            transition: 0.2s;
+            border: none;
+        }
+        .auth-tab.active {
+            background: white;
+            color: #2c3e66;
+            border-bottom: 3px solid #2c3e66;
+        }
+        .auth-panel {
+            padding: 32px;
+            display: none;
+        }
+        .auth-panel.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            transition: 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        button {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: white;
+            border: 1.5px solid #1e3a8a;
+            color: #1e3a8a;
+        }
+        .btn-outline:hover {
+            background: #eef2ff;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+        .btn-danger {
+            background: #b91c1c;
+            color: white;
+            border: none;
+        }
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .role-badge {
+            background: #facc15;
+            color: #0f172a;
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .nav-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .nav-btn {
+            background: #e2e8f0;
+            color: #334155;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-btn.active, .nav-btn:hover {
+            background: #1e3a8a;
+            color: white;
+        }
+        .content-pane {
+            padding: 28px;
+            background: #ffffff;
+            min-height: 550px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 28px;
+            padding: 18px;
+            border: 1px solid #edf2f7;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            display: block;
+            overflow-x: auto;
+        }
+        .report-table th, .report-table td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 13px;
+            vertical-align: top;
+        }
+        .report-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+        .photo-preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+        .chat-area {
+            height: 320px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 15px;
+            background: #fafcff;
+            margin-bottom: 12px;
+        }
+        .message-bubble {
+            background: #eef2ff;
+            padding: 8px 14px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            max-width: 85%;
+        }
+        .news-item {
+            border-left: 5px solid #3b82f6;
+            background: #ffffff;
+            margin-bottom: 24px;
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border: 1px solid #eef2ff;
+        }
+        .news-media {
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 16px;
+            margin: 12px 0;
+        }
+        .reply-section {
+            margin-top: 14px;
+            padding-left: 24px;
+            border-left: 2px solid #cbd5e1;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 500;
+            z-index: 999;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px;
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .close-modal {
+            background: none;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0 8px;
+            color: #666;
+        }
+        .detail-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .detail-label {
+            font-weight: bold;
+            width: 140px;
+        }
+        .modal-photo {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+        .search-section {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .search-section .form-group {
+            margin-bottom: 0;
+            flex: 2;
+            min-width: 200px;
+        }
+        .search-section button {
+            height: 48px;
+        }
+        .photo-load-preview {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+<div id="appRoot"></div>
+<div id="globalToast" class="toast">✓ Done</div>
+
+<script>
+    // ---------- DATA MODELS (localStorage) ----------
+    const DB = {
+        users: 'inv_users',
+        receiving: 'inv_receiving',
+        issuance: 'inv_issuance',
+        transfer: 'inv_transfer',
+        purchase: 'inv_purchase',
+        inventory: 'inv_masterlist',
+        messages: 'inv_messages',
+        news: 'inv_news'
+    };
+
+    function getData(key) { return JSON.parse(localStorage.getItem(key) || '[]'); }
+    function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    function generateRefNo(prefix, existingRecords) {
+        let maxNum = 0;
+        existingRecords.forEach(rec => {
+            if (rec.ref_no && rec.ref_no.startsWith(prefix)) {
+                const num = parseInt(rec.ref_no.substring(prefix.length), 10);
+                if (!isNaN(num) && num > maxNum) maxNum = num;
+            }
+        });
+        const next = maxNum + 1;
+        return `${prefix}${next.toString().padStart(6, '0')}`;
+    }
+
+    function seedDatabase() {
+        // Users
+        let users = getData(DB.users);
+        if (users.length === 0) {
+            users.push({ id: Date.now(), username: 'admin', password: 'admin123', role: 'admin', fullname: 'Default Admin', isDefault: true });
+            setData(DB.users, users);
+        }
+
+        // Inventory
+        if (getData(DB.inventory).length === 0) {
+            setData(DB.inventory, [{ id: 1, item_code: 'IT-001', supplier: 'Dell Inc', name: 'Laptop', qty: 12, description: 'Dell XPS 13', date_added: '2025-01-10' }]);
+        }
+
+        // Receiving
+        if (getData(DB.receiving).length === 0) {
+            setData(DB.receiving, [{ id: 100, ref_no: 'RR-000001', item_code: 'IT-001', supplier: 'Dell Inc', item: 'Laptop', qty: 5, price: 850, date: '2025-02-01', remarks: 'Good condition', photo: null, prepared_by: 'Default Admin', approver: 'Jane Manager' }]);
+        }
+        // Issuance
+        if (getData(DB.issuance).length === 0) {
+            setData(DB.issuance, [{ id: 200, ref_no: 'IS-000001', item_code: 'IT-001', supplier: 'Dell Inc', item: 'Laptop', recipient: 'John Doe', qty: 2, date: '2025-02-10', remarks: 'For IT dept', photo: null, prepared_by: 'Default Admin', approver: 'Mike Supervisor' }]);
+        }
+        // Transfer
+        if (getData(DB.transfer).length === 0) {
+            setData(DB.transfer, [{ id: 301, ref_no: 'TS-000001', item_code: 'IT-001', supplier: 'Dell Inc', item: 'Laptop', fromLoc: 'Main Warehouse', toLoc: 'Branch A', qty: 1, date: '2025-02-15', remarks: 'Internal transfer', photo: null }]);
+        }
+        // Purchase
+        if (getData(DB.purchase).length === 0) {
+            setData(DB.purchase, [{ id: 300, ref_no: 'PO-000001', item_code: 'IT-002', supplier: 'Logitech', item: 'Wireless Mouse', qty: 20, price: 25, date: '2025-02-05', remarks: 'Office use', photo: null, prepared_by: 'Default Admin', approver: 'Sarah Purchasing' }]);
+        }
+        // News
+        if (getData(DB.news).length === 0) {
+            setData(DB.news, [{ id: Date.now(), author: 'System', content: 'Welcome! Use admin / admin123 to login.', mediaType: null, mediaUrl: null, replies: [], createdAt: new Date().toISOString() }]);
+        }
+    }
+    seedDatabase();
+
+    let currentUser = null;
+    const root = document.getElementById('appRoot');
+    const toast = document.getElementById('globalToast');
+    function showToast(msg, isErr = false) {
+        toast.innerText = msg;
+        toast.style.backgroundColor = isErr ? '#b91c1c' : '#0f172a';
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 2500);
+    }
+
+    // ---------- INVENTORY HELPERS ----------
+    function updateInventoryOnReceiving(code, sup, name, qty) {
+        let inv = getData(DB.inventory);
+        const idx = inv.findIndex(i => i.item_code === code);
+        if (idx !== -1) {
+            inv[idx].qty += qty;
+            if (sup) inv[idx].supplier = sup;
+            if (name) inv[idx].name = name;
+        } else {
+            inv.push({ id: Date.now(), item_code: code, supplier: sup || '', name: name || '', qty: qty, description: 'Auto-created', date_added: new Date().toISOString().slice(0,10) });
+        }
+        setData(DB.inventory, inv);
+    }
+    function updateInventoryOnIssuance(code, qty) {
+        let inv = getData(DB.inventory);
+        const item = inv.find(i => i.item_code === code);
+        if (!item) { showToast(`Item ${code} not found`, true); return false; }
+        if (item.qty < qty) { showToast(`Insufficient stock: ${item.qty} available`, true); return false; }
+        item.qty -= qty;
+        setData(DB.inventory, inv);
+        return true;
+    }
+    function updateInventoryOnTransfer(code, qty) {
+        let inv = getData(DB.inventory);
+        const item = inv.find(i => i.item_code === code);
+        if (!item) { showToast(`Item ${code} not found`, true); return false; }
+        if (item.qty < qty) { showToast(`Insufficient stock: ${item.qty} available`, true); return false; }
+        item.qty -= qty;
+        setData(DB.inventory, inv);
+        return true;
+    }
+
+    function deleteReport(type, id, renderCb, container, isAdmin) {
+        if (currentUser?.role !== 'admin') { showToast('Only admin can delete', true); return; }
+        if (confirm('Delete permanently?')) {
+            let records = getData(DB[type]).filter(r => r.id !== id);
+            setData(DB[type], records);
+            showToast('Deleted');
+            renderCb(container, isAdmin);
+        }
+    }
+
+    // ---------- PRINT & MODAL ----------
+    function printFormalLetter(title, refNo, date, fields, photo, preparedBy, approver) {
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Pop-up blocked', true); return; }
+        let photoHtml = photo ? `<div style="margin-top:20px; text-align:center;"><h4>Attached Photo</h4><img src="${photo}" style="max-width:300px; border-radius:8px; border:1px solid #ccc;"/></div>` : '';
+        let rows = '';
+        for (let i = 0; i < fields.length; i += 2) {
+            rows += `<tr>
+                <td style="padding:8px; border-bottom:1px solid #eee; width:30%; vertical-align:top;"><strong>${fields[i].label}:</strong></td>
+                <td style="padding:8px; border-bottom:1px solid #eee; vertical-align:top;">${fields[i].value}</td>
+                ${fields[i+1] ? `<td style="padding:8px; border-bottom:1px solid #eee; width:30%; vertical-align:top;"><strong>${fields[i+1].label}:</strong></td>
+                <td style="padding:8px; border-bottom:1px solid #eee; vertical-align:top;">${fields[i+1].value}</td>` : '<td></td><td></td>'}
+            </tr>`;
+        }
+        win.document.write(`
+            <!DOCTYPE html>
+            <html><head><title>${title} - ${refNo}</title><meta charset="UTF-8">
+            <style>body{font-family:'Times New Roman',serif; margin:1.5in; line-height:1.4;} .letterhead{text-align:center; margin-bottom:30px; border-bottom:2px solid #333; padding-bottom:10px;} .document-title{font-size:18px; text-transform:uppercase; font-weight:bold;} .ref-date{margin-top:20px; display:flex; justify-content:space-between; font-size:14px;} .details-table{width:100%; border-collapse:collapse; margin-top:20px; margin-bottom:40px;} .signature-section{margin-top:50px; display:flex; justify-content:space-between;} .signature-box{width:45%; text-align:center;} .signature-line{margin-top:30px; border-top:1px solid #000; width:80%; margin:30px auto 0 auto;} .signature-name{margin-top:8px; font-weight:bold;} .signature-title{font-size:12px; color:#555;} .footer{margin-top:40px; font-size:10px; text-align:center; color:#777; border-top:1px solid #ccc; padding-top:10px;}</style>
+            </head><body>
+                <div class="letterhead"><div class="document-title">${title}</div></div>
+                <div class="ref-date"><span><strong>Reference No:</strong> ${refNo}</span><span><strong>Date:</strong> ${date}</span></div>
+                <table class="details-table">${rows}</table>
+                ${photoHtml}
+                <div class="signature-section">
+                    <div class="signature-box"><div class="signature-line"></div><div class="signature-name">${preparedBy || '_________________'}</div><div class="signature-title">Prepared by</div></div>
+                    <div class="signature-box"><div class="signature-line"></div><div class="signature-name">${approver || '_________________'}</div><div class="signature-title">Approved by</div></div>
+                </div>
+                <div class="footer">This is a computer-generated document. No signature required.</div>
+            </body></html>
+        `);
+        win.document.close(); win.print(); win.onafterprint = () => win.close();
+    }
+
+    function printFullReport(title, headers, rows) {
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Pop-up blocked', true); return; }
+        win.document.write(`
+            <html><head><title>${title}</title><style>body{font-family:Segoe UI;margin:30px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #ccc;padding:8px;text-align:left;} th{background:#f1f5f9;}</style></head>
+            <body><h2>${title}</h2><p>Generated: ${new Date().toLocaleString()}</p><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>
+        `);
+        win.document.close(); win.print(); win.onafterprint = () => win.close();
+    }
+
+    function showDetailModal(title, fields, photo, preparedBy, approver) {
+        let modal = document.getElementById('detailModal');
+        if (!modal) {
+            const div = document.createElement('div');
+            div.id = 'detailModal'; div.className = 'modal';
+            div.innerHTML = `<div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Details</h3><span class="close-modal">&times;</span></div><div id="modalBody"></div></div>`;
+            document.body.appendChild(div);
+            div.querySelector('.close-modal').addEventListener('click', () => div.style.display = 'none');
+            window.addEventListener('click', (e) => { if (e.target === div) div.style.display = 'none'; });
+            modal = div;
+        }
+        document.getElementById('modalTitle').innerText = title;
+        const body = document.getElementById('modalBody');
+        body.innerHTML = fields.map(f => `<div class="detail-row"><div class="detail-label">${f.label}:</div><div class="detail-value">${f.value}</div></div>`).join('');
+        body.innerHTML += `<div class="detail-row"><div class="detail-label">Prepared by:</div><div class="detail-value">${preparedBy || '-'}</div></div>`;
+        body.innerHTML += `<div class="detail-row"><div class="detail-label">Approved by:</div><div class="detail-value">${approver || '-'}</div></div>`;
+        if (photo) {
+            const img = document.createElement('img');
+            img.src = photo; img.className = 'modal-photo';
+            body.appendChild(img);
+        }
+        modal.style.display = 'flex';
+    }
+
+    async function fileToDataURL(file) {
+        return new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(file); });
+    }
+
+    // ==================== AUTH ====================
+    function renderAuth() {
+        root.innerHTML = `
+            <div class="auth-container">
+                <div class="auth-header">
+                    <button class="auth-tab active" data-tab="login">🔐 LOGIN</button>
+                </div>
+                <div id="loginPanel" class="auth-panel active">
+                    <h2>Welcome back</h2>
+                    <form id="loginForm"><div class="form-group"><label>Username</label><input id="loginUsername" /></div><div class="form-group"><label>Password</label><input id="loginPassword" type="password" /></div><button type="submit">Sign In</button></form>
+                    <p style="margin-top:14px;font-size:13px;">Default: admin / admin123</p>
+                </div>
+            </div>
+        `;
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const uname = document.getElementById('loginUsername').value.trim();
+            const pwd = document.getElementById('loginPassword').value.trim();
+            const user = getData(DB.users).find(u => u.username === uname && u.password === pwd);
+            if (user) { currentUser = { ...user }; showToast(`Welcome ${user.fullname}`); renderDashboard(); }
+            else showToast('Invalid credentials', true);
+        });
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+        const isAdmin = currentUser.role === 'admin';
+        root.innerHTML = `
+            <div class="dashboard-container">
+                <div class="dashboard-header"><div><strong>📦 ERP SYSTEM</strong> | ${currentUser.fullname}</div><div><span class="role-badge">${currentUser.role.toUpperCase()}</span><button id="logoutBtn">🚪 Logout</button></div></div>
+                <div class="nav-menu" id="navMenu">
+                    <div class="nav-btn" data-section="inventory">📋 Inventory</div>
+                    <div class="nav-btn" data-section="receiving">📥 Receiving</div>
+                    <div class="nav-btn" data-section="issuance">📤 Issuance</div>
+                    <div class="nav-btn" data-section="transfer">🔄 Transfer</div>
+                    <div class="nav-btn" data-section="purchase">🛒 Purchase Order</div>
+                    <div class="nav-btn" data-section="messages">💬 Live Chat</div>
+                    <div class="nav-btn" data-section="news">📰 News Feed</div>
+                    ${isAdmin ? `<div class="nav-btn" data-section="adminUserReg">👥 Manage Users</div>` : ''}
+                    <div class="nav-btn" data-section="backupPrint">💾 Backup & Print</div>
+                </div>
+                <div class="content-pane" id="mainPane"><div style="text-align:center;padding:40px;">Select a module</div></div>
+            </div>
+        `;
+        document.getElementById('logoutBtn').addEventListener('click', () => { currentUser = null; renderAuth(); });
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const pane = document.getElementById('mainPane');
+        const loadSection = (s) => {
+            if (s === 'inventory') renderInventory(pane, isAdmin);
+            else if (s === 'receiving') renderReceiving(pane, isAdmin);
+            else if (s === 'issuance') renderIssuance(pane, isAdmin);
+            else if (s === 'transfer') renderTransfer(pane, isAdmin);
+            else if (s === 'purchase') renderPurchase(pane, isAdmin);
+            else if (s === 'messages') renderMessages(pane);
+            else if (s === 'news') renderNewsFeed(pane, currentUser);
+            else if (s === 'adminUserReg' && isAdmin) renderAdminRegister(pane);
+            else if (s === 'backupPrint') renderBackupPrint(pane);
+        };
+        navBtns.forEach(btn => btn.addEventListener('click', () => {
+            navBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadSection(btn.dataset.section);
+        }));
+        loadSection('inventory');
+    }
+
+    // ---------- INVENTORY ----------
+    function renderInventory(container, isAdmin) {
+        let inv = getData(DB.inventory);
+        container.innerHTML = `
+            <h2>📋 Inventory Master List</h2>
+            ${isAdmin ? `
+            <div class="card">
+                <h3>Add / Update Item</h3>
+                <form id="invForm" class="form-row">
+                    <input id="invCode" placeholder="Item Code *" required/>
+                    <input id="invName" placeholder="Item Name *" required/>
+                    <input id="invSupplier" placeholder="Supplier"/>
+                    <input id="invQty" type="number" placeholder="Quantity" value="0"/>
+                    <input id="invDesc" placeholder="Description"/>
+                    <input id="invDate" type="date" value="${new Date().toISOString().slice(0,10)}"/>
+                    <button type="submit">Save</button>
+                </form>
+            </div>` : ''}
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead><tr><th>Item Code</th><th>Name</th><th>Supplier</th><th>Qty</th><th>Description</th><th>Date Added</th>${isAdmin ? '<th>Actions</th>' : ''}</tr></thead>
+                    <tbody>${inv.map(i => `
+                        <tr>
+                            <td>${i.item_code}</td><td>${i.name}</td><td>${i.supplier}</td><td>${i.qty}</td><td>${i.description||''}</td><td>${i.date_added||''}</td>
+                            ${isAdmin ? `<td>
+                                <button class="editInvBtn btn-sm btn-outline" data-code="${i.item_code}">✏️</button>
+                                <button class="deleteInvBtn btn-sm btn-danger" data-code="${i.item_code}">🗑️</button>
+                            </td>` : ''}
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>
+            <button id="printInvBtn" class="btn-outline" style="margin-top:10px;">🖨️ Print Inventory</button>
+        `;
+        if (isAdmin) {
+            document.getElementById('invForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const code = document.getElementById('invCode').value.trim();
+                const name = document.getElementById('invName').value.trim();
+                const supplier = document.getElementById('invSupplier').value.trim();
+                const qty = parseInt(document.getElementById('invQty').value) || 0;
+                const desc = document.getElementById('invDesc').value.trim();
+                const date = document.getElementById('invDate').value;
+                if (!code || !name) return showToast('Code and Name required', true);
+                let inv = getData(DB.inventory);
+                const idx = inv.findIndex(i => i.item_code === code);
+                if (idx !== -1) {
+                    inv[idx].name = name; inv[idx].supplier = supplier; inv[idx].qty = qty; inv[idx].description = desc; inv[idx].date_added = date;
+                    showToast('Updated');
+                } else {
+                    inv.push({ id: Date.now(), item_code: code, name, supplier, qty, description: desc, date_added: date });
+                    showToast('Added');
+                }
+                setData(DB.inventory, inv);
+                renderInventory(container, isAdmin);
+            });
+            container.querySelectorAll('.editInvBtn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const code = btn.dataset.code;
+                    const item = getData(DB.inventory).find(i => i.item_code === code);
+                    if (item) {
+                        document.getElementById('invCode').value = item.item_code;
+                        document.getElementById('invName').value = item.name;
+                        document.getElementById('invSupplier').value = item.supplier||'';
+                        document.getElementById('invQty').value = item.qty;
+                        document.getElementById('invDesc').value = item.description||'';
+                        document.getElementById('invDate').value = item.date_added||'';
+                    }
+                });
+            });
+            container.querySelectorAll('.deleteInvBtn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (confirm('Delete this item?')) {
+                        let inv = getData(DB.inventory).filter(i => i.item_code !== btn.dataset.code);
+                        setData(DB.inventory, inv);
+                        showToast('Deleted');
+                        renderInventory(container, isAdmin);
+                    }
+                });
+            });
+        }
+        document.getElementById('printInvBtn').addEventListener('click', () => {
+            const inv = getData(DB.inventory);
+            printFullReport('Inventory', ['Item Code','Name','Supplier','Qty','Description','Date Added'], inv.map(i => [i.item_code, i.name, i.supplier, i.qty, i.description||'', i.date_added||'']));
+        });
+    }
+
+    // ---------- RECEIVING ----------
+    function renderReceiving(container, isAdmin) {
+        let reports = getData(DB.receiving);
+        container.innerHTML = `
+            <h2>📥 Receiving Reports</h2>
+            ${isAdmin ? `
+            <div class="card">
+                <div class="search-section"><div class="form-group"><label>Search Ref No:</label><input type="text" id="recSearchRef" placeholder="e.g., RR-000001" /></div><button id="recSearchBtn" class="btn-outline">🔍 Load</button><button id="recClearBtn" class="btn-outline">🗑️ Clear</button></div>
+                <h3>New Receiving</h3>
+                <form id="receivingForm">
+                    <div class="form-row"><input id="recItemCode" placeholder="Item Code *" required/><input id="recSupplier" placeholder="Supplier *" required/><input id="recItemName" placeholder="Item Name *" required/><input id="recQty" type="number" placeholder="Quantity *" required/><input id="recPrice" type="number" step="0.01" placeholder="Unit Price *" required/><input type="date" id="recDate" required/></div>
+                    <div class="form-row"><input id="recApprover" placeholder="Approver Name *" required/><input id="recRemarks" placeholder="Remarks"/></div>
+                    <input type="file" id="recPhoto" accept="image/*"/><div id="recPhotoPreview"></div>
+                    <button type="submit">📸 Save & Update Stock</button>
+                </form>
+            </div>` : ''}
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead><tr><th>Ref No</th><th>Date</th><th>Item Code</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Price</th><th>Remarks</th><th>Prepared</th><th>Approver</th><th>Photo</th><th>Actions</th></tr></thead>
+                    <tbody>${reports.map(r => `
+                        <tr>
+                            <td>${r.ref_no}</td><td>${r.date}</td><td>${r.item_code}</td><td>${r.supplier}</td><td>${r.item}</td><td>${r.qty}</td><td>$${r.price?.toFixed(2)||'0.00'}</td><td>${r.remarks||''}</td><td>${r.prepared_by||'-'}</td><td>${r.approver||'-'}</td>
+                            <td>${r.photo ? `<img src="${r.photo}" class="photo-preview"/>` : '-'}</td>
+                            <td>
+                                <button class="viewRecBtn btn-sm" data-id="${r.id}">👁️</button>
+                                <button class="printRecBtn btn-sm" data-id="${r.id}">🖨️</button>
+                                ${isAdmin ? `<button class="deleteRecBtn btn-sm btn-danger" data-id="${r.id}">🗑️</button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>
+        `;
+        if (isAdmin) {
+            let photoData = null;
+            document.getElementById('recPhoto').addEventListener('change', async e => {
+                const file = e.target.files[0];
+                if (file) { photoData = await fileToDataURL(file); document.getElementById('recPhotoPreview').innerHTML = `<img src="${photoData}" class="photo-load-preview"/>`; }
+            });
+            document.getElementById('receivingForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const itemCode = document.getElementById('recItemCode').value.trim();
+                const supplier = document.getElementById('recSupplier').value.trim();
+                const item = document.getElementById('recItemName').value.trim();
+                const qty = parseInt(document.getElementById('recQty').value);
+                const price = parseFloat(document.getElementById('recPrice').value);
+                const date = document.getElementById('recDate').value;
+                const approver = document.getElementById('recApprover').value.trim();
+                const remarks = document.getElementById('recRemarks').value.trim();
+                if (!itemCode||!supplier||!item||!qty||!price||!date||!approver) return showToast('Fill required fields', true);
+                let records = getData(DB.receiving);
+                const refNo = generateRefNo('RR-', records);
+                records.push({ id: Date.now(), ref_no: refNo, item_code: itemCode, supplier, item, qty, price, date, remarks, photo: photoData, prepared_by: currentUser.fullname, approver });
+                setData(DB.receiving, records);
+                updateInventoryOnReceiving(itemCode, supplier, item, qty);
+                showToast(`Saved ${refNo}`);
+                renderReceiving(container, isAdmin);
+            });
+            document.getElementById('recSearchBtn').addEventListener('click', () => {
+                const ref = document.getElementById('recSearchRef').value.trim();
+                if (!ref) return;
+                const rec = getData(DB.receiving).find(r => r.ref_no === ref);
+                if (rec) {
+                    document.getElementById('recItemCode').value = rec.item_code;
+                    document.getElementById('recSupplier').value = rec.supplier;
+                    document.getElementById('recItemName').value = rec.item;
+                    document.getElementById('recQty').value = rec.qty;
+                    document.getElementById('recPrice').value = rec.price;
+                    document.getElementById('recDate').value = rec.date;
+                    document.getElementById('recApprover').value = rec.approver||'';
+                    document.getElementById('recRemarks').value = rec.remarks||'';
+                    if (rec.photo) {
+                        photoData = rec.photo;
+                        document.getElementById('recPhotoPreview').innerHTML = `<img src="${rec.photo}" class="photo-load-preview"/>`;
+                    }
+                } else showToast('Not found', true);
+            });
+            document.getElementById('recClearBtn').addEventListener('click', () => {
+                document.getElementById('receivingForm').reset();
+                photoData = null;
+                document.getElementById('recPhotoPreview').innerHTML = '';
+            });
+        }
+        container.querySelectorAll('.viewRecBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.receiving).find(r => r.id == btn.dataset.id);
+                if (rec) showDetailModal('Receiving Report', [
+                    {label:'Ref No', value:rec.ref_no},{label:'Date', value:rec.date},{label:'Item Code', value:rec.item_code},
+                    {label:'Supplier', value:rec.supplier},{label:'Item', value:rec.item},{label:'Qty', value:rec.qty},
+                    {label:'Price', value:'$'+rec.price?.toFixed(2)},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.printRecBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.receiving).find(r => r.id == btn.dataset.id);
+                if (rec) printFormalLetter('RECEIVING REPORT', rec.ref_no, rec.date, [
+                    {label:'Item Code', value:rec.item_code},{label:'Supplier', value:rec.supplier},{label:'Item', value:rec.item},
+                    {label:'Quantity', value:rec.qty},{label:'Unit Price', value:'$'+rec.price?.toFixed(2)},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.deleteRecBtn').forEach(btn => {
+            btn.addEventListener('click', () => deleteReport('receiving', parseInt(btn.dataset.id), renderReceiving, container, isAdmin));
+        });
+    }
+
+    // ---------- ISSUANCE ----------
+    function renderIssuance(container, isAdmin) {
+        let reports = getData(DB.issuance);
+        container.innerHTML = `
+            <h2>📤 Issuance Reports</h2>
+            ${isAdmin ? `
+            <div class="card">
+                <h3>New Issuance</h3>
+                <form id="issuanceForm">
+                    <div class="form-row"><input id="issItemCode" placeholder="Item Code *" required/><input id="issItemName" placeholder="Item Name *" required/><input id="issRecipient" placeholder="Recipient *" required/><input id="issQty" type="number" placeholder="Quantity *" required/><input id="issApprover" placeholder="Approver *" required/><input type="date" id="issDate" required/></div>
+                    <input id="issRemarks" placeholder="Remarks"/>
+                    <input type="file" id="issPhoto" accept="image/*"/><div id="issPhotoPreview"></div>
+                    <button type="submit">📸 Save & Deduct Stock</button>
+                </form>
+            </div>` : ''}
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead><tr><th>Ref No</th><th>Date</th><th>Item Code</th><th>Item</th><th>Recipient</th><th>Qty</th><th>Remarks</th><th>Prepared</th><th>Approver</th><th>Photo</th><th>Actions</th></tr></thead>
+                    <tbody>${reports.map(r => `
+                        <tr>
+                            <td>${r.ref_no}</td><td>${r.date}</td><td>${r.item_code}</td><td>${r.item}</td><td>${r.recipient}</td><td>${r.qty}</td><td>${r.remarks||''}</td><td>${r.prepared_by||'-'}</td><td>${r.approver||'-'}</td>
+                            <td>${r.photo ? `<img src="${r.photo}" class="photo-preview"/>` : '-'}</td>
+                            <td>
+                                <button class="viewIssBtn btn-sm" data-id="${r.id}">👁️</button>
+                                <button class="printIssBtn btn-sm" data-id="${r.id}">🖨️</button>
+                                ${isAdmin ? `<button class="deleteIssBtn btn-sm btn-danger" data-id="${r.id}">🗑️</button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>
+        `;
+        if (isAdmin) {
+            let photoData = null;
+            document.getElementById('issPhoto').addEventListener('change', async e => {
+                const file = e.target.files[0];
+                if (file) { photoData = await fileToDataURL(file); document.getElementById('issPhotoPreview').innerHTML = `<img src="${photoData}" class="photo-load-preview"/>`; }
+            });
+            document.getElementById('issuanceForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const itemCode = document.getElementById('issItemCode').value.trim();
+                const item = document.getElementById('issItemName').value.trim();
+                const recipient = document.getElementById('issRecipient').value.trim();
+                const qty = parseInt(document.getElementById('issQty').value);
+                const approver = document.getElementById('issApprover').value.trim();
+                const date = document.getElementById('issDate').value;
+                const remarks = document.getElementById('issRemarks').value.trim();
+                if (!itemCode||!item||!recipient||!qty||!approver||!date) return showToast('Fill required fields', true);
+                if (!updateInventoryOnIssuance(itemCode, qty)) return;
+                let records = getData(DB.issuance);
+                const refNo = generateRefNo('IS-', records);
+                records.push({ id: Date.now(), ref_no: refNo, item_code: itemCode, item, recipient, qty, date, remarks, photo: photoData, prepared_by: currentUser.fullname, approver });
+                setData(DB.issuance, records);
+                showToast(`Saved ${refNo}`);
+                renderIssuance(container, isAdmin);
+            });
+        }
+        container.querySelectorAll('.viewIssBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.issuance).find(r => r.id == btn.dataset.id);
+                if (rec) showDetailModal('Issuance Report', [
+                    {label:'Ref No', value:rec.ref_no},{label:'Date', value:rec.date},{label:'Item Code', value:rec.item_code},
+                    {label:'Item', value:rec.item},{label:'Recipient', value:rec.recipient},{label:'Qty', value:rec.qty},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.printIssBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.issuance).find(r => r.id == btn.dataset.id);
+                if (rec) printFormalLetter('ISSUANCE REPORT', rec.ref_no, rec.date, [
+                    {label:'Item Code', value:rec.item_code},{label:'Item', value:rec.item},{label:'Recipient', value:rec.recipient},
+                    {label:'Quantity', value:rec.qty},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.deleteIssBtn').forEach(btn => {
+            btn.addEventListener('click', () => deleteReport('issuance', parseInt(btn.dataset.id), renderIssuance, container, isAdmin));
+        });
+    }
+
+    // ---------- TRANSFER ----------
+    function renderTransfer(container, isAdmin) {
+        let reports = getData(DB.transfer);
+        container.innerHTML = `
+            <h2>🔄 Transfer Reports</h2>
+            ${isAdmin ? `
+            <div class="card">
+                <h3>New Transfer</h3>
+                <form id="transferForm">
+                    <div class="form-row"><input id="trItemCode" placeholder="Item Code *" required/><input id="trItemName" placeholder="Item Name *" required/><input id="trFromLoc" placeholder="From Location *" required/><input id="trToLoc" placeholder="To Location *" required/><input id="trQty" type="number" placeholder="Quantity *" required/><input type="date" id="trDate" required/></div>
+                    <input id="trRemarks" placeholder="Remarks"/>
+                    <input type="file" id="trPhoto" accept="image/*"/><div id="trPhotoPreview"></div>
+                    <button type="submit">📸 Save & Transfer Stock</button>
+                </form>
+            </div>` : ''}
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead><tr><th>Ref No</th><th>Date</th><th>Item Code</th><th>Item</th><th>From</th><th>To</th><th>Qty</th><th>Remarks</th><th>Photo</th><th>Actions</th></tr></thead>
+                    <tbody>${reports.map(r => `
+                        <tr>
+                            <td>${r.ref_no}</td><td>${r.date}</td><td>${r.item_code}</td><td>${r.item}</td><td>${r.fromLoc}</td><td>${r.toLoc}</td><td>${r.qty}</td><td>${r.remarks||''}</td>
+                            <td>${r.photo ? `<img src="${r.photo}" class="photo-preview"/>` : '-'}</td>
+                            <td>
+                                <button class="viewTrBtn btn-sm" data-id="${r.id}">👁️</button>
+                                <button class="printTrBtn btn-sm" data-id="${r.id}">🖨️</button>
+                                ${isAdmin ? `<button class="deleteTrBtn btn-sm btn-danger" data-id="${r.id}">🗑️</button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>
+        `;
+        if (isAdmin) {
+            let photoData = null;
+            document.getElementById('trPhoto').addEventListener('change', async e => {
+                const file = e.target.files[0];
+                if (file) { photoData = await fileToDataURL(file); document.getElementById('trPhotoPreview').innerHTML = `<img src="${photoData}" class="photo-load-preview"/>`; }
+            });
+            document.getElementById('transferForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const itemCode = document.getElementById('trItemCode').value.trim();
+                const item = document.getElementById('trItemName').value.trim();
+                const fromLoc = document.getElementById('trFromLoc').value.trim();
+                const toLoc = document.getElementById('trToLoc').value.trim();
+                const qty = parseInt(document.getElementById('trQty').value);
+                const date = document.getElementById('trDate').value;
+                const remarks = document.getElementById('trRemarks').value.trim();
+                if (!itemCode||!item||!fromLoc||!toLoc||!qty||!date) return showToast('Fill required fields', true);
+                if (!updateInventoryOnTransfer(itemCode, qty)) return;
+                let records = getData(DB.transfer);
+                const refNo = generateRefNo('TS-', records);
+                records.push({ id: Date.now(), ref_no: refNo, item_code: itemCode, item, fromLoc, toLoc, qty, date, remarks, photo: photoData });
+                setData(DB.transfer, records);
+                showToast(`Saved ${refNo}`);
+                renderTransfer(container, isAdmin);
+            });
+        }
+        container.querySelectorAll('.viewTrBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.transfer).find(r => r.id == btn.dataset.id);
+                if (rec) showDetailModal('Transfer Report', [
+                    {label:'Ref No', value:rec.ref_no},{label:'Date', value:rec.date},{label:'Item Code', value:rec.item_code},
+                    {label:'Item', value:rec.item},{label:'From', value:rec.fromLoc},{label:'To', value:rec.toLoc},{label:'Qty', value:rec.qty},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo);
+            });
+        });
+        container.querySelectorAll('.printTrBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.transfer).find(r => r.id == btn.dataset.id);
+                if (rec) printFormalLetter('TRANSFER REPORT', rec.ref_no, rec.date, [
+                    {label:'Item Code', value:rec.item_code},{label:'Item', value:rec.item},{label:'From', value:rec.fromLoc},
+                    {label:'To', value:rec.toLoc},{label:'Quantity', value:rec.qty},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo);
+            });
+        });
+        container.querySelectorAll('.deleteTrBtn').forEach(btn => {
+            btn.addEventListener('click', () => deleteReport('transfer', parseInt(btn.dataset.id), renderTransfer, container, isAdmin));
+        });
+    }
+
+    // ---------- PURCHASE ORDER ----------
+    function renderPurchase(container, isAdmin) {
+        let reports = getData(DB.purchase);
+        container.innerHTML = `
+            <h2>🛒 Purchase Orders</h2>
+            ${isAdmin ? `
+            <div class="card">
+                <h3>New Purchase Order</h3>
+                <form id="purchaseForm">
+                    <div class="form-row"><input id="poItemCode" placeholder="Item Code *" required/><input id="poSupplier" placeholder="Supplier *" required/><input id="poItemName" placeholder="Item Name *" required/><input id="poQty" type="number" placeholder="Quantity *" required/><input id="poPrice" type="number" step="0.01" placeholder="Unit Price *" required/><input type="date" id="poDate" required/></div>
+                    <div class="form-row"><input id="poApprover" placeholder="Approver *" required/><input id="poRemarks" placeholder="Remarks"/></div>
+                    <input type="file" id="poPhoto" accept="image/*"/><div id="poPhotoPreview"></div>
+                    <button type="submit">📸 Save PO</button>
+                </form>
+            </div>` : ''}
+            <div style="overflow-x:auto;">
+                <table class="report-table">
+                    <thead><tr><th>PO No</th><th>Date</th><th>Item Code</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Price</th><th>Remarks</th><th>Prepared</th><th>Approver</th><th>Photo</th><th>Actions</th></tr></thead>
+                    <tbody>${reports.map(r => `
+                        <tr>
+                            <td>${r.ref_no}</td><td>${r.date}</td><td>${r.item_code}</td><td>${r.supplier}</td><td>${r.item}</td><td>${r.qty}</td><td>$${r.price?.toFixed(2)||'0.00'}</td><td>${r.remarks||''}</td><td>${r.prepared_by||'-'}</td><td>${r.approver||'-'}</td>
+                            <td>${r.photo ? `<img src="${r.photo}" class="photo-preview"/>` : '-'}</td>
+                            <td>
+                                <button class="viewPoBtn btn-sm" data-id="${r.id}">👁️</button>
+                                <button class="printPoBtn btn-sm" data-id="${r.id}">🖨️</button>
+                                ${isAdmin ? `<button class="deletePoBtn btn-sm btn-danger" data-id="${r.id}">🗑️</button>` : ''}
+                            </td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>
+        `;
+        if (isAdmin) {
+            let photoData = null;
+            document.getElementById('poPhoto').addEventListener('change', async e => {
+                const file = e.target.files[0];
+                if (file) { photoData = await fileToDataURL(file); document.getElementById('poPhotoPreview').innerHTML = `<img src="${photoData}" class="photo-load-preview"/>`; }
+            });
+            document.getElementById('purchaseForm').addEventListener('submit', async e => {
+                e.preventDefault();
+                const itemCode = document.getElementById('poItemCode').value.trim();
+                const supplier = document.getElementById('poSupplier').value.trim();
+                const item = document.getElementById('poItemName').value.trim();
+                const qty = parseInt(document.getElementById('poQty').value);
+                const price = parseFloat(document.getElementById('poPrice').value);
+                const date = document.getElementById('poDate').value;
+                const approver = document.getElementById('poApprover').value.trim();
+                const remarks = document.getElementById('poRemarks').value.trim();
+                if (!itemCode||!supplier||!item||!qty||!price||!date||!approver) return showToast('Fill required fields', true);
+                let records = getData(DB.purchase);
+                const refNo = generateRefNo('PO-', records);
+                records.push({ id: Date.now(), ref_no: refNo, item_code: itemCode, supplier, item, qty, price, date, remarks, photo: photoData, prepared_by: currentUser.fullname, approver });
+                setData(DB.purchase, records);
+                showToast(`Saved ${refNo}`);
+                renderPurchase(container, isAdmin);
+            });
+        }
+        container.querySelectorAll('.viewPoBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.purchase).find(r => r.id == btn.dataset.id);
+                if (rec) showDetailModal('Purchase Order', [
+                    {label:'PO No', value:rec.ref_no},{label:'Date', value:rec.date},{label:'Item Code', value:rec.item_code},
+                    {label:'Supplier', value:rec.supplier},{label:'Item', value:rec.item},{label:'Qty', value:rec.qty},
+                    {label:'Price', value:'$'+rec.price?.toFixed(2)},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.printPoBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const rec = getData(DB.purchase).find(r => r.id == btn.dataset.id);
+                if (rec) printFormalLetter('PURCHASE ORDER', rec.ref_no, rec.date, [
+                    {label:'Item Code', value:rec.item_code},{label:'Supplier', value:rec.supplier},{label:'Item', value:rec.item},
+                    {label:'Quantity', value:rec.qty},{label:'Unit Price', value:'$'+rec.price?.toFixed(2)},{label:'Remarks', value:rec.remarks||'-'}
+                ], rec.photo, rec.prepared_by, rec.approver);
+            });
+        });
+        container.querySelectorAll('.deletePoBtn').forEach(btn => {
+            btn.addEventListener('click', () => deleteReport('purchase', parseInt(btn.dataset.id), renderPurchase, container, isAdmin));
+        });
+    }
+
+    // ---------- MESSAGES ----------
+    function renderMessages(container) {
+        let msgs = getData(DB.messages);
+        container.innerHTML = `
+            <h2>💬 Live Chat</h2>
+            <div class="chat-area" id="chatBox">${msgs.map(m => `<div class="message-bubble"><strong>${m.sender}</strong> <small>${new Date(m.time).toLocaleString()}</small><br/>${m.text}</div>`).join('')}</div>
+            <div class="form-row">
+                <input id="chatInput" placeholder="Type a message..." style="flex:3"/>
+                <button id="sendChatBtn">Send</button>
+            </div>
+        `;
+        const chatBox = document.getElementById('chatBox');
+        chatBox.scrollTop = chatBox.scrollHeight;
+        document.getElementById('sendChatBtn').addEventListener('click', () => {
+            const text = document.getElementById('chatInput').value.trim();
+            if (!text) return;
+            let msgs = getData(DB.messages);
+            msgs.push({ sender: currentUser.fullname, text, time: new Date().toISOString() });
+            setData(DB.messages, msgs);
+            document.getElementById('chatInput').value = '';
+            renderMessages(container);
+        });
+    }
+
+    // ---------- NEWS FEED ----------
+    function renderNewsFeed(container, user) {
+        let news = getData(DB.news).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+        const canPost = (user.role === 'admin');
+        container.innerHTML = `
+            <h2>📰 News Feed</h2>
+            ${canPost ? `
+            <div class="card">
+                <h3>Post News</h3>
+                <form id="newsForm">
+                    <textarea id="newsContent" rows="3" placeholder="Write announcement..."></textarea>
+                    <div class="form-row"><input id="newsMediaUrl" placeholder="Image/Video URL (optional)"/><select id="newsMediaType"><option value="image">Image</option><option value="video">Video</option></select></div>
+                    <button type="submit">Post</button>
+                </form>
+            </div>` : ''}
+            <div id="newsList">${news.map(n => `
+                <div class="news-item">
+                    <strong>${n.author}</strong> · <small>${new Date(n.createdAt).toLocaleString()}</small>
+                    <p>${n.content}</p>
+                    ${n.mediaUrl ? (n.mediaType==='video' ? `<video controls class="news-media"><source src="${n.mediaUrl}" type="video/mp4"/></video>` : `<img src="${n.mediaUrl}" class="news-media"/>`) : ''}
+                    <div class="reply-section">
+                        ${n.replies.map(r => `<div><strong>${r.author}</strong>: ${r.text} <small>${new Date(r.time).toLocaleString()}</small></div>`).join('')}
+                    </div>
+                    <div class="form-row" style="margin-top:8px;">
+                        <input class="replyInput" placeholder="Write a reply..." data-newsid="${n.id}"/>
+                        <button class="replyBtn btn-sm" data-newsid="${n.id}">Reply</button>
+                    </div>
+                </div>
+            `).join('')}</div>
+        `;
+        if (canPost) {
+            document.getElementById('newsForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const content = document.getElementById('newsContent').value.trim();
+                if (!content) return;
+                const mediaUrl = document.getElementById('newsMediaUrl').value.trim();
+                const mediaType = document.getElementById('newsMediaType').value;
+                let news = getData(DB.news);
+                news.push({ id: Date.now(), author: user.fullname, content, mediaType: mediaUrl ? mediaType : null, mediaUrl: mediaUrl || null, replies: [], createdAt: new Date().toISOString() });
+                setData(DB.news, news);
+                renderNewsFeed(container, user);
+            });
+        }
+        container.querySelectorAll('.replyBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newsId = parseInt(btn.dataset.newsid);
+                const input = container.querySelector(`.replyInput[data-newsid="${newsId}"]`);
+                const text = input.value.trim();
+                if (!text) return;
+                let news = getData(DB.news);
+                const item = news.find(n => n.id === newsId);
+                if (item) {
+                    item.replies.push({ author: user.fullname, text, time: new Date().toISOString() });
+                    setData(DB.news, news);
+                    renderNewsFeed(container, user);
+                }
+            });
+        });
+    }
+
+    // ---------- ADMIN: MANAGE USERS (create, change password, delete) ----------
+    function renderAdminRegister(container) {
+        const users = getData(DB.users);
+        container.innerHTML = `
+            <h2>👥 Manage Users</h2>
+            <div class="card">
+                <h3>Create New User</h3>
+                <form id="adminRegForm">
+                    <div class="form-group"><label>Full Name</label><input id="newFullname" required/></div>
+                    <div class="form-group"><label>Username</label><input id="newUsername" required/></div>
+                    <div class="form-group"><label>Password</label><input id="newPassword" type="password" required/></div>
+                    <div class="form-group"><label>Role</label><select id="newRole"><option value="user">User</option><option value="admin">Admin</option></select></div>
+                    <button type="submit">Create User</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Existing Users</h3>
+                <div style="overflow-x:auto;">
+                    <table class="report-table">
+                        <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Actions</th></tr></thead>
+                        <tbody>${users.map(u => `
+                            <tr>
+                                <td>${u.username}</td><td>${u.fullname}</td><td>${u.role.toUpperCase()}</td>
+                                <td>
+                                    ${currentUser.username !== u.username ? `
+                                        <button class="changePassBtn btn-sm btn-outline" data-userid="${u.id}">🔑 Change Password</button>
+                                        <button class="deleteUserBtn btn-sm btn-danger" data-userid="${u.id}">🗑️ Delete</button>
+                                    ` : '<small>You</small>'}
+                                </td>
+                            </tr>
+                        `).join('')}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        // Create user form
+        document.getElementById('adminRegForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const full = document.getElementById('newFullname').value.trim();
+            const uname = document.getElementById('newUsername').value.trim();
+            const pwd = document.getElementById('newPassword').value.trim();
+            const role = document.getElementById('newRole').value;
+            if (!full || !uname || !pwd) return showToast('All fields required', true);
+            let users = getData(DB.users);
+            if (users.find(u => u.username === uname)) return showToast('Username exists', true);
+            const newUser = { id: Date.now(), username: uname, password: pwd, role, fullname: full };
+            users.push(newUser);
+            setData(DB.users, users);
+            if (role === 'admin') {
+                const updatedUsers = getData(DB.users).filter(u => !u.isDefault);
+                setData(DB.users, updatedUsers);
+                showToast('Default admin removed. New admin created.');
+            } else {
+                showToast('User created');
+            }
+            renderAdminRegister(container);
+        });
+
+        // Change password buttons
+        container.querySelectorAll('.changePassBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const userId = parseInt(btn.dataset.userid);
+                const newPass = prompt('Enter new password for this user:');
+                if (!newPass) return;
+                let users = getData(DB.users);
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    user.password = newPass;
+                    setData(DB.users, users);
+                    showToast('Password updated');
+                    renderAdminRegister(container);
+                }
+            });
+        });
+
+        // Delete user buttons
+        container.querySelectorAll('.deleteUserBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const userId = parseInt(btn.dataset.userid);
+                if (!confirm('Delete this user permanently?')) return;
+                let users = getData(DB.users).filter(u => u.id !== userId);
+                setData(DB.users, users);
+                showToast('User deleted');
+                renderAdminRegister(container);
+            });
+        });
+    }
+
+    // ---------- BACKUP & PRINT ----------
+    function renderBackupPrint(container) {
+        container.innerHTML = `
+            <h2>💾 Backup & Print</h2>
+            <div class="card">
+                <button id="backupBtn">⬇️ Download Backup (JSON)</button>
+                <label style="margin-left:20px;"><input type="file" id="restoreFile" accept=".json"/> <button id="restoreBtn">⬆️ Restore Backup</button></label>
+                <p style="margin-top:10px; color:#666;">⚠️ Restore will replace all current data.</p>
+            </div>
+            <div class="card">
+                <h3>Print Reports</h3>
+                <button id="printInvFullBtn">🖨️ Inventory</button>
+                <button id="printRecFullBtn">🖨️ Receiving</button>
+                <button id="printIssFullBtn">🖨️ Issuance</button>
+                <button id="printTrFullBtn">🖨️ Transfer</button>
+                <button id="printPoFullBtn">🖨️ Purchase Orders</button>
+            </div>
+        `;
+        document.getElementById('backupBtn').addEventListener('click', () => {
+            const data = {};
+            for (let key of Object.values(DB)) { data[key] = getData(key); }
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `erp_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            showToast('Backup downloaded');
+        });
+        document.getElementById('restoreBtn').addEventListener('click', () => {
+            const fileInput = document.getElementById('restoreFile');
+            if (!fileInput.files[0]) return showToast('Select a file', true);
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    for (let key of Object.values(DB)) {
+                        if (data[key]) setData(key, data[key]);
+                    }
+                    showToast('Restore complete! Reloading...');
+                    setTimeout(() => location.reload(), 1500);
+                } catch { showToast('Invalid backup file', true); }
+            };
+            reader.readAsText(fileInput.files[0]);
+        });
+        document.getElementById('printInvFullBtn').addEventListener('click', () => {
+            const inv = getData(DB.inventory);
+            printFullReport('Inventory', ['Item Code','Name','Supplier','Qty','Description','Date Added'], inv.map(i => [i.item_code, i.name, i.supplier, i.qty, i.description||'', i.date_added||'']));
+        });
+        document.getElementById('printRecFullBtn').addEventListener('click', () => {
+            const recs = getData(DB.receiving);
+            printFullReport('Receiving Reports', ['Ref No','Date','Item Code','Supplier','Item','Qty','Price','Remarks','Prepared','Approver'], recs.map(r => [r.ref_no, r.date, r.item_code, r.supplier, r.item, r.qty, '$'+r.price?.toFixed(2), r.remarks||'', r.prepared_by||'', r.approver||'']));
+        });
+        document.getElementById('printIssFullBtn').addEventListener('click', () => {
+            const recs = getData(DB.issuance);
+            printFullReport('Issuance Reports', ['Ref No','Date','Item Code','Item','Recipient','Qty','Remarks','Prepared','Approver'], recs.map(r => [r.ref_no, r.date, r.item_code, r.item, r.recipient, r.qty, r.remarks||'', r.prepared_by||'', r.approver||'']));
+        });
+        document.getElementById('printTrFullBtn').addEventListener('click', () => {
+            const recs = getData(DB.transfer);
+            printFullReport('Transfer Reports', ['Ref No','Date','Item Code','Item','From','To','Qty','Remarks'], recs.map(r => [r.ref_no, r.date, r.item_code, r.item, r.fromLoc, r.toLoc, r.qty, r.remarks||'']));
+        });
+        document.getElementById('printPoFullBtn').addEventListener('click', () => {
+            const recs = getData(DB.purchase);
+            printFullReport('Purchase Orders', ['PO No','Date','Item Code','Supplier','Item','Qty','Price','Remarks','Prepared','Approver'], recs.map(r => [r.ref_no, r.date, r.item_code, r.supplier, r.item, r.qty, '$'+r.price?.toFixed(2), r.remarks||'', r.prepared_by||'', r.approver||'']));
+        });
+    }
+
+    // START
+    renderAuth();
+</script>
+</body>
+</html>
